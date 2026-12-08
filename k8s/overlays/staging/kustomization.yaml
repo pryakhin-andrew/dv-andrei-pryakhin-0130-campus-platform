@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: dv-andrei-pryakhin-0130-staging
+namePrefix: dv-andrei-pryakhin-0130-
+
+resources:
+  - ../../base
+
+images:
+  - name: campus-app
+    newName: campus-app
+    newTag: dev
+
+configMapGenerator:
+  - name: campus-app-config
+    behavior: merge
+    literals:
+      - DB_URL=mysql+pymysql://app_rw:${DB_PASSWORD}@10.172.200.10:3306/campus_staging
+  - name: campus-app-version
+    envs:
+      - version.env
