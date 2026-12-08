@@ -1,0 +1,39 @@
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      overlay:
+        description: Environment to roll back
+        type: choice
+        options: [staging, prod]
+        required: true
+      image-tag:
+        description: Previous image tag (git SHA or vX.Y.Z)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PREFIX: dv-andrei-pryakhin-0130
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.overlay == 'prod' && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: ./.github/actions/deploy
+        with:
+          overlay: ${{ inputs.overlay }}
+          image-tag: ${{ inputs.image-tag }}
+          app-version: rollback-${{ inputs.image-tag }}

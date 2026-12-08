@@ -1,0 +1,32 @@
+name: deploy
+description: Deploys one image tag to a Kustomize overlay and waits until the rollout is healthy
+inputs:
+  overlay:
+    description: staging or prod
+    required: true
+  image-tag:
+    description: ECR image tag to deploy (git SHA or semver)
+    required: true
+  app-version:
+    description: Value shown by the app on /info
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Deploy and wait for rollout
+      shell: bash
+      env:
+        OVERLAY: ${{ inputs.overlay }}
+        IMAGE_TAG: ${{ inputs.image-tag }}
+        APP_VERSION: ${{ inputs.app-version }}
+      run: |
+        set -euo pipefail
+        namespace="$PREFIX-$OVERLAY"
+        aws eks update-kubeconfig --name "$PREFIX-eks" --region "$AWS_REGION"
+        aws ecr describe-images --repository-name "${ECR_REPOSITORY#*/}" --image-ids imageTag="$IMAGE_TAG" >/dev/null
+        cd "k8s/overlays/$OVERLAY"
+        kustomize edit set image "campus-app=$ECR_REPOSITORY:$IMAGE_TAG"
+        printf 'APP_VERSION=%s\nGIT_SHA=%s\n' "$APP_VERSION" "$GITHUB_SHA" > version.env
+        kubectl apply -k .
+        kubectl -n "$namespace" rollout status deployment "$PREFIX-campus-app" --timeout=300s
+        kubectl -n "$namespace" get deployment,pods -o wide

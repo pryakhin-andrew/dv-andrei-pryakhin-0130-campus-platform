@@ -23,7 +23,7 @@ variable "backup_retention_days" {
   type        = number
 }
 
-variable "github_repo" {
-  description = "owner/name of the GitHub repository allowed to assume the CI role"
+variable "github_oidc_sub_prefix" {
+  description = "Immutable OIDC subject prefix of the repository allowed to assume the CI role: repo:<owner>@<owner_id>/<name>@<repo_id>"
   type        = string
 }

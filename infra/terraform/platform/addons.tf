@@ -60,7 +60,7 @@ resource "helm_release" "lbc" {
     clusterName  = aws_eks_cluster.this.name
     region       = local.base.region
     vpcId        = local.base.vpc_id
-    replicaCount = 1
+    replicaCount = 2
     serviceAccount = {
       name = "aws-load-balancer-controller"
     }
