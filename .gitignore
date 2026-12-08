@@ -20,3 +20,4 @@ data/
 *.key
 !terraform.tfvars
 kubeconfig*
+!k8s/overlays/*/version.env
