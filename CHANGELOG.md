@@ -3,6 +3,17 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [SemVer](https://semver.org/).
 
+## [0.2.0] - 2026-12-08
+
+### Added
+- App manifests: Deployment with probes, limits, topology spread and PodDisruptionBudget, Service, ALB Ingress, HPA at 70% CPU, staging and prod overlays.
+- CD to staging on merge to `main` with the git SHA image tag, release to prod on `v*` tags behind the `production` environment, rollback workflow.
+
+### Fixed
+- PyMySQL bumped to 1.1.1 for CVE-2024-36039.
+- Deploy role trusts the immutable GitHub OIDC subject.
+- Overlay `version.env` files are tracked in git.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added
