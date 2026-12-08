@@ -1,0 +1,66 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Values.prefix }}-campus-app
+spec:
+  namespaceSelector:
+    matchNames:
+      {{- toYaml .Values.appNamespaces | nindent 6 }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: campus-app
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Values.prefix }}-campus-app
+spec:
+  groups:
+    - name: campus-app
+      rules:
+        - alert: CampusAppHighErrorRate
+          expr: |
+            100 * sum by (namespace) (rate(http_requests_total{status=~"5.."}[5m]))
+              / sum by (namespace) (rate(http_requests_total[5m])) > {{ .Values.alertErrorRatePct }}
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: 5xx error rate above {{ .Values.alertErrorRatePct }}%
+        - alert: CampusAppHighLatencyP95
+          expr: |
+            1000 * histogram_quantile(0.95,
+              sum by (namespace, le) (rate(http_request_duration_seconds_bucket{route!="/metrics"}[5m]))
+            ) > {{ .Values.alertP95Ms }}
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: p95 latency above {{ .Values.alertP95Ms }} ms
+        - alert: CampusMySQLDown
+          expr: mysql_up == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: MySQL is not reachable by the exporter
+        - alert: CampusAppPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{container="app"}[15m]) > 2
+          labels:
+            severity: warning
+          annotations:
+            summary: campus-app container restarted more than twice in 15 minutes
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.prefix }}-grafana-dashboard
+  labels:
+    grafana_dashboard: "1"
+data:
+  campus-app.json: |-
+{{ .Files.Get "dashboards/campus-app.json" | indent 4 }}

@@ -1,0 +1,42 @@
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    ruleSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+
+grafana:
+  adminUser: admin
+  adminPassword: "${grafana_admin_password}"
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: ${loki_url}
+    - name: MySQL (app_ro)
+      uid: mysql-app-ro
+      type: mysql
+      url: ${db_host}:3306
+      user: app_ro
+      jsonData:
+        database: campus
+      secureJsonData:
+        password: "${db_ro_password}"
