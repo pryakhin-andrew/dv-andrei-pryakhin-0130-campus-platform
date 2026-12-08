@@ -100,8 +100,8 @@ Stop paying when not working: `make cloud-down`. Everything: `make destroy-all`.
 | Backup schedule | `systemctl list-timers campus-backup.timer` |
 | Restore latest (on the VM) | `sudo /usr/local/bin/restore.sh latest campus` |
 | Rotate app_rw password | `ops/rotate-db-password.sh` |
-| Grafana | `kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80` |
-| Prometheus | `kubectl -n monitoring port-forward svc/kube-prometheus-stack-prometheus 9090:9090` |
+| Grafana | `kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80`, dashboard http://localhost:3000/d/campus-app |
+| Prometheus | `kubectl -n monitoring port-forward svc/kube-prometheus-stack-prometheus 9090:9090`, alerts http://localhost:9090/alerts |
 
 Logs of one request in Grafana Explore (Loki):
 
@@ -128,9 +128,23 @@ See [docs/adr](docs/adr): EKS, MySQL on a VM, secrets delivery, backup strategy.
 
 ## Cost
 
-Running platform: EKS control plane $0.10/h, 2 × t3.large $0.17/h, NAT $0.045/h, ALB about $0.025/h,
-MySQL t4g.small free until 31 Dec 2026. About $0.34/h, so the platform is created only for work sessions.
-The base stack costs cents per month.
+On-demand prices for us-east-1 from the AWS Pricing API, 730 hours a month, platform up.
+
+| Resource | Qty | $/h | $/month |
+|---|---|---|---|
+| EKS control plane | 1 | 0.1000 | 73.00 |
+| EC2 t3.large, EKS nodes | 2 | 0.1664 | 121.47 |
+| NAT Gateway | 1 | 0.0450 | 32.85 |
+| ALB with about 1 LCU | 1 | 0.0305 | 22.27 |
+| EC2 t4g.small, MySQL VM | 1 | 0.0168 | 12.26 |
+| Public IPv4, ALB × 2 and NAT | 3 | 0.0150 | 10.95 |
+| EBS gp3 | 95 GB | 0.0104 | 7.60 |
+| ECR, S3, SSM | small | | 0.15 |
+| **Total** | | **0.38** | **about 280** |
+
+NAT data processing, $0.045/GB, comes on top. The platform is created only for work sessions with
+`make cloud-up` and removed with `make cloud-down`, so a week of work costs about $10.
+The base stack alone costs cents per month.
 
 ## Run locally
 
