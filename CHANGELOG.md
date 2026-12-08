@@ -3,6 +3,17 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [SemVer](https://semver.org/).
 
+## [1.0.0] - 2026-12-08
+
+### Added
+- Zero-downtime rotation of the `app_rw` password through SSM, MySQL dual passwords and External Secrets.
+- README with architecture, deploy from zero, rollback, operations and troubleshooting, four ADRs.
+
+### Fixed
+- uvicorn keeps idle connections longer than the ALB idle timeout, no more rare 502 under load.
+- Two AWS Load Balancer Controller replicas, so a node drain does not stop target registration.
+- Release waits for the SHA image from CD before promoting it.
+
 ## [0.2.0] - 2026-12-08
 
 ### Added
