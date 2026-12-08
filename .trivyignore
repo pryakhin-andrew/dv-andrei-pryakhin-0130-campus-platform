@@ -1,0 +1,17 @@
+# Accepted findings. Each one is explained in docs/adr and in the report.
+
+# EKS API endpoint is public so GitHub-hosted runners can deploy. Access needs IAM auth plus an EKS access entry.
+AVD-AWS-0040
+AVD-AWS-0041
+
+# EKS encrypts Kubernetes secrets with an AWS owned KMS key by default (envelope encryption). A customer key costs extra.
+AVD-AWS-0039
+
+# The DB VM needs HTTPS egress through the NAT gateway for packages, SSM and S3.
+AVD-AWS-0104
+
+# Buckets use SSE-S3 (AES256). A customer managed KMS key is not needed for this project.
+AVD-AWS-0132
+
+# ecr:GetAuthorizationToken has no resource level permissions, and the AWS Load Balancer Controller policy is the vendor policy.
+AVD-AWS-0057
