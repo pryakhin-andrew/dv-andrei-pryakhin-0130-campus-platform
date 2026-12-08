@@ -25,6 +25,11 @@ jobs:
       - name: Tag the tested image ${{ github.sha }} as ${{ github.ref_name }}
         run: |
           repo="${ECR_REPOSITORY#*/}"
+          for _ in $(seq 1 60); do
+            aws ecr describe-images --repository-name "$repo" --image-ids imageTag="$GITHUB_SHA" >/dev/null 2>&1 && break
+            echo "waiting for the cd workflow to push $GITHUB_SHA"
+            sleep 15
+          done
           manifest=$(aws ecr batch-get-image --repository-name "$repo" \
             --image-ids imageTag="$GITHUB_SHA" --query 'images[0].imageManifest' --output text)
           aws ecr put-image --repository-name "$repo" --image-tag "$GITHUB_REF_NAME" --image-manifest "$manifest"
