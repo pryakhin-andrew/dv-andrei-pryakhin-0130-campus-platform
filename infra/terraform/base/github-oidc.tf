@@ -24,9 +24,9 @@ data "aws_iam_policy_document" "github_trust" {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${var.github_repo}:ref:refs/heads/main",
-        "repo:${var.github_repo}:ref:refs/tags/v*",
-        "repo:${var.github_repo}:environment:*",
+        "${var.github_oidc_sub_prefix}:ref:refs/heads/main",
+        "${var.github_oidc_sub_prefix}:ref:refs/tags/v*",
+        "${var.github_oidc_sub_prefix}:environment:*",
       ]
     }
   }
