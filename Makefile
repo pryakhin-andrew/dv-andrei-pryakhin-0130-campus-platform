@@ -51,6 +51,9 @@ cloud-down:
 	gh variable set CLUSTER_UP --body false
 	kubectl -n $(PREFIX)-prod delete ingress --all --wait --ignore-not-found
 	$(TF_PLATFORM) destroy
+	for v in $$(aws ec2 describe-volumes --region $(REGION) \
+		--filters Name=tag:ebs.csi.aws.com/cluster-name,Values=$(PREFIX)-eks Name=status,Values=available \
+		--query 'Volumes[].VolumeId' --output text); do aws ec2 delete-volume --region $(REGION) --volume-id $$v; done
 
 destroy-all: cloud-down
 	$(TF_BASE) destroy
