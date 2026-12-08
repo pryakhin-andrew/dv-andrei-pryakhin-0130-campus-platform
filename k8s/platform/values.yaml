@@ -1,0 +1,8 @@
+prefix: dv-andrei-pryakhin-0130
+region: us-east-1
+ssmPrefix: /dv-andrei-pryakhin-0130
+appNamespaces:
+  - dv-andrei-pryakhin-0130-staging
+  - dv-andrei-pryakhin-0130-prod
+alertErrorRatePct: 4
+alertP95Ms: 500

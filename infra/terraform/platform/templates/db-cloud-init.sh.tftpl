@@ -1,0 +1,63 @@
+#!/bin/bash
+set -euo pipefail
+exec > >(tee -a /var/log/db-bootstrap.log) 2>&1
+
+cat > /etc/default/campus-db <<'ENV_EOF'
+PREFIX=${prefix}
+AWS_REGION=${region}
+BACKUP_BUCKET=${backup_bucket}
+DATA_DEVICE=${data_device}
+MYSQL_HOST_PATTERN='${host_pattern}'
+PASSWORD_MIN_LENGTH=${password_min_length}
+PASSWORD_SPECIAL_CHARS=${password_special_chars}
+ENV_EOF
+
+mkdir -p /usr/local/lib/campus-db
+
+cat > /usr/local/lib/campus-db/lib.sh <<'SCRIPT_EOF'
+${lib_script}
+SCRIPT_EOF
+
+cat > /usr/local/bin/db-bootstrap.sh <<'SCRIPT_EOF'
+${bootstrap_script}
+SCRIPT_EOF
+
+cat > /usr/local/bin/sync-db-password.sh <<'SCRIPT_EOF'
+${sync_password_script}
+SCRIPT_EOF
+
+cat > /usr/local/bin/backup.sh <<'SCRIPT_EOF'
+${backup_script}
+SCRIPT_EOF
+
+cat > /usr/local/bin/restore.sh <<'SCRIPT_EOF'
+${restore_script}
+SCRIPT_EOF
+
+chmod 0750 /usr/local/bin/db-bootstrap.sh /usr/local/bin/sync-db-password.sh /usr/local/bin/backup.sh /usr/local/bin/restore.sh
+
+cat > /etc/systemd/system/campus-backup.service <<'UNIT_EOF'
+[Unit]
+Description=Logical MySQL backup of the campus database to S3
+After=mysqld.service
+Requires=mysqld.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/default/campus-db
+ExecStart=/usr/local/bin/backup.sh campus
+UNIT_EOF
+
+cat > /etc/systemd/system/campus-backup.timer <<'UNIT_EOF'
+[Unit]
+Description=Daily MySQL backup (variant backup_cron_utc)
+
+[Timer]
+OnCalendar=${backup_calendar}
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT_EOF
+
+/usr/local/bin/db-bootstrap.sh
