@@ -3,6 +3,16 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Cost table from the AWS Pricing API, Grafana and Prometheus links in the README.
+- Demo video link, descriptions for all Terraform outputs, the reason for the log retention.
+
+### Fixed
+- `make cloud-down` deletes the EBS volumes left by the Prometheus and Loki PVCs.
+- cd skips the image build when the SHA tag already exists in ECR, so a rerun after `make cloud-up` redeploys.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

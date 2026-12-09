@@ -4,7 +4,7 @@ Final project for CSS4003 DevOps 2. The `campus-app` FastAPI service from the co
 **lab equipment booking** service, running on a production-shaped AWS platform: Terraform, EKS, a self-hosted
 MySQL VM, secrets in SSM Parameter Store, CI/CD with security gates, Prometheus, Grafana, Loki and Alloy.
 
-Demo video: _link will be added_
+Demo video (3-5 min, no voice): https://drive.google.com/file/d/1uazFuJdbyL-yYj5iuGHhdMCBfRgu-YYz/view?usp=sharing
 
 ## Variant
 
@@ -109,7 +109,9 @@ Logs of one request in Grafana Explore (Loki):
 {namespace="dv-andrei-pryakhin-0130-prod"} | json | request_id="<id from the x-request-id header>"
 ```
 
-Loki keeps logs for 7 days (`retention_period: 168h`), Prometheus keeps metrics for 7 days.
+Loki keeps logs for 7 days (`retention_period: 168h`), Prometheus keeps metrics for 7 days. A week covers the time between
+work sessions and is enough to investigate an incident, while the logs fit on a 5 GiB gp3 volume that costs $0.40 a month.
+The whole cluster is destroyed between sessions anyway, so longer retention would only add storage cost.
 
 ## Troubleshooting
 
