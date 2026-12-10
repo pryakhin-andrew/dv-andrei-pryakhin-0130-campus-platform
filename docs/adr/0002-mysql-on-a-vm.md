@@ -20,12 +20,14 @@ at startup, no DROP), `app_ro` (SELECT, used by Grafana), `exporter` (metrics on
 
 ## Alternatives
 
-- StatefulSet with a PVC inside the cluster: simpler networking, but the DB would be deleted together with the
-  cluster every session, and backups would need an extra image with `mysqldump` and the AWS CLI.
+- StatefulSet with a PVC inside the cluster: simpler networking, but the DB would depend on pod scheduling and node
+  drains, and backups would need an extra image with `mysqldump` and the AWS CLI.
 - Amazon RDS: not allowed by the assignment.
 
 ## Consequences
 
 - Patching, backups and failover are my job. There is no replica, so a VM failure means restore from the last backup.
+- `make cloud-down` deletes the VM and its data volume. After `make cloud-up` the data is restored from the latest S3
+  backup with `restore.sh latest campus` on the VM.
 - `t4g.small` is free until 31 Dec 2026, so the database costs nothing while it runs.
 - Staging and prod share the VM but use separate schemas (`campus_staging`, `campus`).
