@@ -12,6 +12,7 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.
 ### Fixed
 - `make cloud-down` deletes the EBS volumes left by the Prometheus and Loki PVCs.
 - cd skips the image build when the SHA tag already exists in ECR, so a rerun after `make cloud-up` redeploys.
+- ADR 0002 says that `make cloud-down` deletes the MySQL VM with its data and the restore comes from S3.
 
 ## [1.0.0] - 2026-12-08
 
